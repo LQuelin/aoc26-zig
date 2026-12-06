@@ -1,0 +1,6 @@
+# User specific AOC inputs
+inputs/***
+
+# Zig related stuff
+.zig-cache
+zig-out
