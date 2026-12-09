@@ -37,7 +37,7 @@ pub fn main(init: std.process.Init) !void {
                     const output = try decl(input, gpa);
                     defer gpa.free(output);
 
-                    try stdout_writer.print("Day {d} Part {d}:\n---\n{s}\n---\n", .{ day, part, output });
+                    try stdout_writer.print("Day {d} Part {d}:\n---\n{s}\n---\n\n", .{ day, part, output });
                 }
             },
             .no => {},

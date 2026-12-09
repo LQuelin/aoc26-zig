@@ -80,3 +80,50 @@ pub fn day_1_2(input: []u8, gpa: std.mem.Allocator) ![]u8 {
 
     return try std.fmt.allocPrint(gpa, "{d}", .{prod});
 }
+
+pub fn day_2_1(input: []u8, gpa: std.mem.Allocator) ![]u8 {
+    // input is stack of instruction
+    // ic is instruction counter
+    // increment position until instruction matches waypoint
+    // exit when out of instructions
+    const waypoints: []const u8 = "roygbv";
+    var pos: usize = 0;
+    var ic: usize = 0;
+    var distance: u32 = 0;
+    while (true) {
+        // out of valid instructions
+        if (std.mem.indexOfScalar(u8, waypoints, input[ic]) == null) break;
+        distance += 1;
+        pos += 1;
+        pos = pos % 6;
+        if (waypoints[pos] == input[ic]) ic += 1;
+        // out of instructions
+        if (ic == input.len) break;
+    }
+
+    return try std.fmt.allocPrint(gpa, "{d}", .{distance});
+}
+
+pub fn day_2_2(input: []u8, gpa: std.mem.Allocator) ![]u8 {
+    var hash_map: std.AutoHashMap(u8, u32) = .init(gpa);
+    defer hash_map.deinit();
+
+    const waypoints: []const u8 = "rvbgyo";
+    for (input) |instruction| {
+        if (std.mem.indexOfScalar(u8, waypoints, instruction) == null) continue;
+        const result = try hash_map.getOrPutValue(instruction, 0);
+        result.value_ptr.* += 1;
+    }
+
+    var new_instructions: std.ArrayList(u8) = try .initCapacity(gpa, input.len);
+    defer new_instructions.deinit(gpa);
+
+    for (waypoints) |waypoint| {
+        const opt_val = hash_map.get(waypoint);
+        if (opt_val == null) continue;
+        try new_instructions.appendNTimes(gpa, waypoint, hash_map.get(waypoint).?);
+    }
+
+    const output = try day_2_1(new_instructions.items, gpa);
+    return output;
+}
